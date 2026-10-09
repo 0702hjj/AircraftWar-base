@@ -1,0 +1,38 @@
+@startuml
+class GameRecord {
+  - time: LocalDateTime
+  - playerName: String
+  - difficulty: String
+  - score: int
+  + GameRecord(String, int, LocalDateTime, String)
+  + getTime(): LocalDateTime
+  + getPlayerName(): String
+  + getDifficulty(): String
+  + getScore(): int
+}
+interface RecordDAO {
+  + save(GameRecord)
+  + delete(GameRecord)
+  + deleteByPlayerAndTime(String, LocalDateTime)
+  + findByDifficultyOrderByScore(String): List<GameRecord>
+  + countByDifficulty(String): int
+}
+class RecordDAOImpl {
+  - DATA_DIR: String
+  - FILE_PREFIX: String
+  - FILE_SUFFIX: String
+  - DELIMITER: String
+  - DTF: DateTimeFormatter
+  - lock: Object
+  + save(GameRecord)
+  + delete(GameRecord)
+  + deleteByPlayerAndTime(String, LocalDateTime)
+  + findByDifficultyOrderByScore(String): List<GameRecord>
+  + countByDifficulty(String): int
+  - getFilePath(String): String
+  - loadFromFile(String): List<GameRecord>
+  - saveToFile(List<GameRecord>, String)
+}
+RecordDAO <|.. RecordDAOImpl
+RecordDAOImpl ..> GameRecord : uses >
+@enduml

@@ -1,0 +1,65 @@
+@startuml
+' 简单工厂模式 - 道具创建（修正版）
+
+' 产品抽象类
+abstract class BaseProp {
+    # locationX : int
+    # locationY : int
+    # speedX : int
+    # speedY : int
+    + forward() : void
+    + {abstract} activate(HeroAircraft) : void
+}
+
+' 具体产品类
+class PropBlood extends BaseProp {
+    + PropBlood(locationX, locationY, speedX, speedY)
+    + activate(HeroAircraft) : void
+}
+class PropBomb extends BaseProp {
+    + PropBomb(locationX, locationY, speedX, speedY)
+    + activate(HeroAircraft) : void
+}
+class PropFreeze extends BaseProp {
+    + PropFreeze(locationX, locationY, speedX, speedY)
+    + activate(HeroAircraft) : void
+}
+class PropBullet extends BaseProp {
+    + PropBullet(locationX, locationY, speedX, speedY)
+    + activate(HeroAircraft) : void
+}
+class PropBulletPlus extends BaseProp {
+    + PropBulletPlus(locationX, locationY, speedX, speedY)
+    + activate(HeroAircraft) : void
+}
+
+' 简单工厂类
+class PropFactory {
+    + {static} createProp(type : String, enemy : AbstractEnemy) : BaseProp
+}
+note right of PropFactory
+  静态工厂方法根据 type 参数
+  和敌机位置信息创建对应道具实例
+end note
+
+' 客户端
+class PropDropManager {
+    + {static} tryDropProp(enemy : AbstractEnemy) : LinkedList<BaseProp>
+}
+
+' 关系
+PropFactory ..> PropBlood : <<create>>
+PropFactory ..> PropBomb : <<create>>
+PropFactory ..> PropFreeze : <<create>>
+PropFactory ..> PropBullet : <<create>>
+PropFactory ..> PropBulletPlus : <<create>>
+
+PropDropManager ..> PropFactory : <<call>> createProp()
+PropDropManager ..> BaseProp : <<use>>
+
+'BaseProp <|-- PropBlood
+'BaseProp <|-- PropBomb
+'BaseProp <|-- PropFreeze
+'BaseProp <|-- PropBullet
+'BaseProp <|-- PropBulletPlus
+@enduml

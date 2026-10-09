@@ -1,0 +1,39 @@
+@startuml
+
+interface PropObserver {
+  + onBomb():void
+  + onFreeze():void
+}
+
+class PropEventManager {
+  - observers: List<PropObserver>
+  - INSTANCE: PropEventManager
+  - scheduler: ScheduledExecutorService
+  -- PropEventManager()
+  + getInstance(): PropEventManager
+  + register(PropObserver)
+  + unregister(PropObserver)
+  + fireBomb()
+  + fireFreeze()
+  + schedule(Runnable, long, TimeUnit)
+}
+abstract class AbstractEnemy {
+  + onBomb()
+  + onFreeze()
+}
+class EnemyBullet {
+  + onBomb()
+  + onFreeze()
+}
+class PropFreeze {
+  + activate(HeroAircraft)
+}
+class PropBomb {
+  + activate(HeroAircraft)
+}
+PropObserver <|.. AbstractEnemy
+PropObserver <|.. EnemyBullet
+PropEventManager o--> PropObserver
+PropFreeze ..> PropEventManager : fireFreeze()
+PropBomb ..> PropEventManager : fireBomb()
+@enduml

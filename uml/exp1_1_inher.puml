@@ -1,0 +1,183 @@
+@startuml Inheritance
+' 飞机大战继承关系类图
+' 作者: 根据源代码生成
+
+' 设置样式
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+' ========== 抽象飞行对象基类 ==========
+abstract class AbstractFlyingObject {
+    # locationX : int
+    # locationY : int
+    # speedX : int
+    # speedY : int
+    # image : BufferedImage
+    # width : int
+    # height : int
+    # isValid : boolean
+    + forward() : void
+    + crash(AbstractFlyingObject) : boolean
+    + vanish() : void
+    + notValid() : boolean
+    + getLocationX() : int
+    + getLocationY() : int
+    + getSpeedY() : int
+    + getImage() : BufferedImage
+    + getWidth() : int
+    + getHeight() : int
+    + setLocation(double, double) : void
+}
+
+' ========== 飞机抽象父类 ==========
+abstract class AbstractAircraft extends AbstractFlyingObject {
+    # maxHp : int
+    # hp : int
+    + decreaseHp(int) : void
+    + getHp() : int
+    + {abstract} getPower() : int
+    + {abstract} getDirection() : int
+    + {abstract} getShootNum() : int
+    + {abstract} shoot() : List<BaseBullet>
+}
+
+' ========== 英雄机（单例） ==========
+class HeroAircraft extends AbstractAircraft {
+    - shootStrategy : Strategy
+    - {static} instance : HeroAircraft
+    - HeroAircraft(locationX:int, locationY:int, speedX:int, speedY:int, hp:int)
+    + {static} getInstance(locationX:int, locationY:int, speedX:int, speedY:int, hp:int) : HeroAircraft
+    + getMaxHp() : int
+    + setShootStrategy(Strategy) : void
+    + forward() : void
+    + shoot() : List<BaseBullet>
+    + getShootNum() : int
+    + getPower() : int
+    + getDirection() : int
+}
+
+' ========== 敌机抽象父类 ==========
+abstract class AbstractEnemy extends AbstractAircraft {
+    + AbstractEnemy(locationX:int, locationY:int, speedX:int, speedY:int, hp:int)
+    + prop(String, AbstractEnemy) : BaseProp
+}
+
+' ========== 具体敌机子类 ==========
+class MobEnemy extends AbstractEnemy {
+    + MobEnemy(locationX:int, locationY:int, speedX:int, speedY:int, hp:int)
+    + forward() : void
+    + shoot() : List<BaseBullet>
+    + getShootNum() : int
+    + getPower() : int
+    + getDirection() : int
+}
+
+class EliteEnemy extends AbstractEnemy {
+    + EliteEnemy(locationX:int, locationY:int, speedX:int, speedY:int, hp:int)
+    + forward() : void
+    + shoot() : List<BaseBullet>
+    + getShootNum() : int
+    + getPower() : int
+    + getDirection() : int
+}
+
+class ElitePlusEnemy extends AbstractEnemy {
+    + ElitePlusEnemy(locationX:int, locationY:int, speedX:int, speedY:int, hp:int)
+    + forward() : void
+    + shoot() : List<BaseBullet>
+    + getShootNum() : int
+    + getPower() : int
+    + getDirection() : int
+}
+
+class EliteProEnemy extends AbstractEnemy {
+    + EliteProEnemy(locationX:int, locationY:int, speedX:int, speedY:int, hp:int)
+    + forward() : void
+    + shoot() : List<BaseBullet>
+    + getShootNum() : int
+    + getPower() : int
+    + getDirection() : int
+}
+
+class BossEnemy extends AbstractEnemy {
+    + BossEnemy(locationX:int, locationY:int, speedX:int, speedY:int, hp:int)
+    + shoot() : List<BaseBullet>
+    + getShootNum() : int
+    + getPower() : int
+    + getDirection() : int
+}
+
+' ========== 子弹抽象基类 ==========
+abstract class BaseBullet extends AbstractFlyingObject {
+    - power : int
+    + BaseBullet(locationX:int, locationY:int, speedX:int, speedY:int, hp:int)
+    + forward() : void
+    + getPower() : int
+}
+
+' ========== 具体子弹类 ==========
+class HeroBullet extends BaseBullet {
+    + HeroBullet(locationX:int, locationY:int, speedX:int, speedY:int, hp:int)
+}
+
+class EnemyBullet extends BaseBullet {
+    + EnemyBullet(locationX:int, locationY:int, speedX:int, speedY:int, hp:int)
+}
+
+' ========== 道具抽象基类 ==========
+abstract class BaseProp extends AbstractFlyingObject {
+    + BaseProp(locationX:int, locationY:int, speedX:int, speedY:int)
+    + forward() : void
+    + {abstract} activate(HeroAircraft) : void
+}
+
+' ========== 具体道具子类 ==========
+class PropBlood extends BaseProp {
+    + PropBlood(locationX:int, locationY:int, speedX:int, speedY:int)
+    + activate(HeroAircraft) : void
+}
+
+class PropBomb extends BaseProp {
+    + PropBomb(locationX:int, locationY:int, speedX:int, speedY:int)
+    + activate(HeroAircraft) : void
+}
+
+class PropFreeze extends BaseProp {
+    + PropFreeze(locationX:int, locationY:int, speedX:int, speedY:int)
+    + activate(HeroAircraft) : void
+}
+
+class PropBullet extends BaseProp {
+    + PropBullet(locationX:int, locationY:int, speedX:int, speedY:int)
+    + activate(HeroAircraft) : void
+}
+
+class PropBulletPlus extends BaseProp {
+    + PropBulletPlus(locationX:int, locationY:int, speedX:int, speedY:int)
+    + activate(HeroAircraft) : void
+}
+
+' ========== 关系连线 ==========
+'AbstractAircraft <|-- HeroAircraft
+'AbstractAircraft <|-- AbstractEnemy
+'
+'AbstractEnemy <|-- MobEnemy
+'AbstractEnemy <|-- EliteEnemy
+'AbstractEnemy <|-- ElitePlusEnemy
+'AbstractEnemy <|-- EliteProEnemy
+'AbstractEnemy <|-- BossEnemy
+'
+'BaseBullet <|-- HeroBullet
+'BaseBullet <|-- EnemyBullet
+'
+'BaseProp <|-- PropBlood
+'BaseProp <|-- PropBomb
+'BaseProp <|-- PropFreeze
+'BaseProp <|-- PropBullet
+'BaseProp <|-- PropBulletPlus
+'
+'AbstractFlyingObject <|-- AbstractAircraft
+'AbstractFlyingObject <|-- BaseBullet
+'AbstractFlyingObject <|-- BaseProp
+
+@enduml

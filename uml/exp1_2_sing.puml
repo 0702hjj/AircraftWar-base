@@ -1,0 +1,31 @@
+@startuml
+' 客户端角色（示意调用方）
+class Client {
+}
+
+' 单例类 HeroAircraft
+class HeroAircraft {
+    - {static} volatile instance : HeroAircraft
+    - HeroAircraft(locationX, locationY, speedX, speedY, hp)
+    + {static} getInstance(locationX, locationY, speedX, speedY, hp) : HeroAircraft
+    + setShootStrategy(Strategy) : void
+    + shoot() : List<BaseBullet>
+}
+
+' 客户端调用 getInstance() 获取单例对象
+Client ..> HeroAircraft : <<call>> getInstance()
+
+' 表示 getInstance() 返回唯一实例（自引用）
+HeroAircraft "1" --> "instance" HeroAircraft : <<creates>>\n(仅首次)
+
+note right of HeroAircraft
+  <b>双重检查锁定 (DCL) 单例模式</b>
+  - 构造函数私有，防止外部 new
+  - instance 使用 volatile 保证可见性与有序性
+  - getInstance() 内部：
+    1. 首次判空 (无锁)
+    2. synchronized (HeroAircraft.class) 加锁
+    3. 二次判空后创建实例
+    4. 返回 instance
+end note
+@enduml

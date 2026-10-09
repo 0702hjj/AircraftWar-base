@@ -1,0 +1,48 @@
+@startuml
+abstract class Game {
+  # enemyMaxNumber: int
+  # enemySpawnCycle: double
+  # heroShootCycle: double
+  # enemyShootCycle: double
+  # bossScoreThreshold: int
+  # speedMultiplier: double
+  # hpMultiplier: double
+  # score: int
+  {abstract} + getDifficultyName(): String
+  {abstract} + getBackgroundImage(): BufferedImage
+  {abstract} + shouldSpawnBoss(): boolean
+  {abstract} # initFactories()
+  # updateDifficulty()
+  # onBossDestroyed()
+  + final action()
+  - executeFrame()
+  # spawnEnemies()
+  # shootAction()
+}
+class EasyGame {
+  + getDifficultyName(): String
+  + getBackgroundImage(): BufferedImage
+  + shouldSpawnBoss(): boolean
+}
+class NormalGame {
+  - timeCounter: int
+  + getDifficultyName(): String
+  + getBackgroundImage(): BufferedImage
+  + shouldSpawnBoss(): boolean
+  # updateDifficulty()
+  # spawnBoss()
+}
+class HardGame {
+  - timeCounter: int
+  - bossKilledCount: int
+  + getDifficultyName(): String
+  + getBackgroundImage(): BufferedImage
+  + shouldSpawnBoss(): boolean
+  # updateDifficulty()
+  # spawnBoss()
+  # onBossDestroyed()
+}
+Game <|-- EasyGame
+Game <|-- NormalGame
+Game <|-- HardGame
+@enduml

@@ -1,0 +1,94 @@
+@startuml
+' ========== 抽象策略 ==========
+interface Strategy {
+    + {abstract} shoot(AbstractAircraft aircraft) : List<BaseBullet>
+}
+
+' ========== 具体策略 ==========
+class DirectShoot {
+    + shoot(AbstractAircraft aircraft) : List<BaseBullet>
+}
+
+class ScatterShoot {
+    + shoot(AbstractAircraft aircraft) : List<BaseBullet>
+}
+
+class LoopShoot {
+    + shoot(AbstractAircraft aircraft) : List<BaseBullet>
+}
+
+' ========== 上下文 ==========
+abstract class AbstractAircraft {
+    # hp : int
+    # maxHp : int
+    # locationX : int
+    # locationY : int
+    # speedX : int
+    # speedY : int
+    + {abstract} getPower() : int
+    + {abstract} getDirection() : int
+    + {abstract} getShootNum() : int
+    + {abstract} shoot() : List<BaseBullet>
+    + decreaseHp(int) : void
+    + getHp() : int
+    + forward() : void
+}
+
+class HeroAircraft {
+    - shootStrategy : Strategy
+    - instance : HeroAircraft {static}
+    - HeroAircraft(locationX, locationY, speedX, speedY, hp)
+    + getInstance(...) : HeroAircraft {static}
+    + setShootStrategy(Strategy) : void
+    + shoot() : List<BaseBullet>
+    + getPower() : int
+    + getDirection() : int
+    + getShootNum() : int
+    + getMaxHp() : int
+    + forward() : void
+}
+
+class BossEnemy {
+    + shoot() : List<BaseBullet>
+    + getShootNum() : int
+    + getPower() : int
+    + getDirection() : int
+}
+
+class EliteProEnemy {
+    + shoot() : List<BaseBullet>
+}
+
+class ElitePlusEnemy {
+    + shoot() : List<BaseBullet>
+}
+
+class EliteEnemy {
+    + shoot() : List<BaseBullet>
+}
+
+class MobEnemy {
+    + shoot() : List<BaseBullet>
+}
+
+' ========== 关系 ==========
+Strategy <|.. DirectShoot
+Strategy <|.. ScatterShoot
+Strategy <|.. LoopShoot
+
+AbstractAircraft <|-- HeroAircraft
+AbstractAircraft <|-- BossEnemy
+AbstractAircraft <|-- EliteProEnemy
+AbstractAircraft <|-- ElitePlusEnemy
+AbstractAircraft <|-- EliteEnemy
+AbstractAircraft <|-- MobEnemy
+
+HeroAircraft o-- Strategy : "持有策略对象"
+HeroAircraft ..> Strategy : "委托 shoot() 调用"
+
+BossEnemy ..> LoopShoot : "创建并使用"
+ElitePlusEnemy ..> ScatterShoot : "创建并使用"
+EliteProEnemy ..> DirectShoot : "创建并使用"
+EliteEnemy ..> DirectShoot : "创建并使用"
+
+@enduml

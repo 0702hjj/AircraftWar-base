@@ -1,0 +1,71 @@
+@startuml
+' 工厂方法模式 - 敌机创建（含客户端）
+
+' 抽象产品
+abstract class AbstractEnemy {
+    # hp : int
+    # maxHp : int
+    + decreaseHp(int) : void
+    + {abstract} shoot() : List<BaseBullet>
+}
+
+' 具体产品
+class MobEnemy extends AbstractEnemy
+class EliteEnemy extends AbstractEnemy
+class ElitePlusEnemy extends AbstractEnemy
+class EliteProEnemy extends AbstractEnemy
+class BossEnemy extends AbstractEnemy
+
+' 抽象创建者
+interface EnemyFactory {
+    + createEnemy() : AbstractEnemy
+}
+
+' 具体创建者
+class MobFactory implements EnemyFactory {
+    + createEnemy() : AbstractEnemy
+}
+class EliteFactory implements EnemyFactory {
+    + createEnemy() : AbstractEnemy
+}
+class ElitePlusFactory implements EnemyFactory {
+    + createEnemy() : AbstractEnemy
+}
+class EliteProFactory implements EnemyFactory {
+    + createEnemy() : AbstractEnemy
+}
+class BossFactory implements EnemyFactory {
+    + createEnemy() : AbstractEnemy
+}
+
+' 客户端
+class Game {
+    - mobFactory : EnemyFactory
+    - eliteFactory : EnemyFactory
+    - eliteProFactory : EnemyFactory
+    - elitePlusFactory : EnemyFactory
+    - bossFactory : EnemyFactory
+    + action() : void
+}
+note right of Game
+  客户端持有具体工厂引用
+  通过调用 createEnemy()
+  获取不同敌机实例
+end note
+
+' 关系
+'EnemyFactory <|.. MobFactory
+'EnemyFactory <|.. EliteFactory
+'EnemyFactory <|.. ElitePlusFactory
+'EnemyFactory <|.. EliteProFactory
+'EnemyFactory <|.. BossFactory
+'
+MobFactory ..> MobEnemy : <<create>>
+EliteFactory ..> EliteEnemy : <<create>>
+ElitePlusFactory ..> ElitePlusEnemy : <<create>>
+EliteProFactory ..> EliteProEnemy : <<create>>
+BossFactory ..> BossEnemy : <<create>>
+
+Game ..> EnemyFactory : <<use>>
+Game ..> AbstractEnemy : <<use>>
+@enduml
