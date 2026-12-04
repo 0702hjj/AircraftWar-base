@@ -1,0 +1,47 @@
+@startuml
+skinparam defaultFontName PingFang SC
+title 局域网合作：握手、输入与权威快照
+actor 主机玩家
+participant "主机 GameView" as HV
+participant "主机 GameEngine" as HE
+participant "主机 LanSession" as HS
+participant "客机 LanSession" as CS
+participant "客机 GameView" as CV
+actor 客机玩家
+HS -> HS : ServerSocket 监听 8989
+CS -> HS : TCP connect
+HS -> CS : HELLO(version=1)
+CS -> HS : HELLO(version=1)
+HS -> HV : onConnected（Handler 切主线程）
+HV -> HE : 创建双 Hero 的游戏
+CS -> CV : onConnected（Handler 切主线程）
+loop 游戏运行
+  主机玩家 -> HV : 触摸移动
+  HV -> HE : moveHero(0, x, y)
+  客机玩家 -> CV : 触摸移动
+  CV -> CS : sendInput(sequence, x, y)
+  CS -> HS : INPUT（最多每 100ms 最新输入）
+  HS -> HV : onInput（主线程）
+  HV -> HE : moveHero(1, x, y)
+  HV -> HE : step（40ms 固定步进）
+  HE -> HE : 生成 / 射击 / 碰撞 / 道具 / 得分
+  HE --> HV : GameSnapshot
+  HV -> HS : sendSnapshot
+  HS -> CS : STATE（每 100ms）
+  CS -> CV : onSnapshot（主线程）
+  CV -> CV : Canvas 渲染双方 / 敌机 / 弹幕 / 血量
+end
+alt 主机暂停
+  HV -> HE : paused=true
+  HS -> CS : STATE(paused=true)
+  CS -> CV : 显示暂停，禁止触摸
+else 任一战机死亡
+  HE --> HV : gameOver=true
+  HS -> CS : STATE(gameOver=true)
+  CV -> CV : 结算和成绩上传
+else 后台或退出
+  HV -> HS : close()
+  HS -> CS : TCP EOF
+  CS -> CV : onDisconnected，返回菜单
+end
+@enduml

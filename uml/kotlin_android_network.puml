@@ -1,0 +1,100 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName PingFang SC
+skinparam classAttributeIconSize 0
+hide empty members
+title Android 与网络模块的类关系
+package app {
+  class MainActivity {
+    -screen : Int
+    -game : GameView
+    -session : LanSession
+    +onResume()
+    +onPause()
+    +onStop()
+    +onDestroy()
+  }
+  class GameView {
+    -snapshot : GameSnapshot
+    +doFrame(frameTimeNanos)
+    +onDraw(canvas)
+    +onTouchEvent(event)
+    +receiveInput(input)
+    +receiveSnapshot(state)
+    +dispose()
+  }
+  class AudioController {
+    +resume()
+    +pause()
+    +events(events)
+    +release()
+  }
+  interface "Choreographer.FrameCallback" as FrameCallback
+}
+package core {
+  class GameEngine
+  class GameSnapshot <<data class>>
+}
+package network {
+  interface RecordDAO {
+    +save(record)
+    +top(difficulty, mode)
+    +delete(id)
+  }
+  class FileRecordDAO
+  class ScoreRecord <<data class>>
+  enum PlayMode
+  class LeaderboardClient {
+    +submit(record)
+    +top(difficulty, mode)
+  }
+  class LanSession {
+    +isHost : Boolean
+    +start()
+    +sendInput(input)
+    +sendSnapshot(snapshot)
+    +close()
+  }
+  interface "LanSession.Listener" as LanListener {
+    +onConnected()
+    +onInput(input)
+    +onSnapshot(snapshot)
+    +onDisconnected(reason)
+  }
+  class PlayerInput <<data class>>
+}
+package server {
+  class RankingServer {
+    +start()
+    +close()
+  }
+}
+MainActivity *-- GameView
+MainActivity o-- LanSession
+MainActivity ..> LanListener : 匿名对象实现
+MainActivity --> RecordDAO : 后台保存本地成绩
+MainActivity ..> LeaderboardClient : 后台 HTTP 请求
+GameView *-- AudioController
+GameView o-- GameEngine : 单人或主机持有
+GameView --> GameSnapshot : 客机渲染快照
+GameView --> LanSession
+FrameCallback <|.. GameView
+LanSession --> LanListener : 后台回调
+LanSession ..> PlayerInput
+LanSession ..> GameSnapshot
+RecordDAO <|.. FileRecordDAO
+FileRecordDAO ..> ScoreRecord
+ScoreRecord --> PlayMode
+LeaderboardClient ..> ScoreRecord
+LeaderboardClient ..> RankingServer : GET / POST JSON
+RankingServer *-- FileRecordDAO : 文件持久化
+note bottom of MainActivity
+  网络回调通过 Handler 切回主线程。
+  screen 代次丢弃旧页面结果。
+  后台关闭联机，离开游戏释放音频与 Socket。
+end note
+note bottom of LanSession
+  TCP 8989；10Hz 完整快照；队列只保留最新状态。
+  主机计算碰撞与得分；客机只发送坐标。
+end note
+@enduml

@@ -1,0 +1,15 @@
+# 本地需求、笔记和构建产物不进入版本库
+/prd.md
+/PRD.md
+/docs/local/
+/local.properties
+/.gradle/
+/.kotlin/
+**/build/
+/.idea/
+*.iml
+.DS_Store
+/artifacts/
+/server-data/
+*.jks
+*.keystore

@@ -1,0 +1,120 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName PingFang SC
+skinparam classAttributeIconSize 0
+hide empty members
+title Kotlin 游戏核心：实体、策略、工厂与观察者
+abstract class FlyingObject {
+  +x, y, speedX, speedY : Float
+  +sprite : Sprite
+  +alive : Boolean
+  +collides(other) : Boolean
+  +forward(nowMs)
+  +vanish()
+}
+abstract class Aircraft {
+  +hp, maxHp : Int
+  +strategy : ShootStrategy
+  +damage(amount)
+  +heal(amount)
+  +shoot() : List<Bullet>
+}
+class HeroAircraft {
+  +player : Int
+  +moveTo(x, y)
+  +upgrade(strategy, nowMs)
+}
+class EnemyAircraft {
+  -freezeUntil : Long
+  +onBomb()
+  +onFreeze(nowMs)
+}
+class Bullet {
+  +power, owner : Int
+}
+class Prop {
+  +type : PropType
+  +activate(hero, events, nowMs)
+}
+enum Sprite
+enum PropType
+enum Difficulty
+interface ShootStrategy {
+  +shoot(aircraft) : List<Bullet>
+}
+class DirectShoot <<object>>
+class ScatterShoot <<object>>
+class LoopShoot <<object>>
+interface EnemyFactory {
+  +create(random, speed, hp) : EnemyAircraft
+}
+class ConfiguredEnemyFactory {
+  -sprite : Sprite
+  -bossBonus : Int
+}
+class PropDropManager <<object>> {
+  +drop(enemy, random) : List<Prop>
+}
+interface PropObserver {
+  +onBomb()
+  +onFreeze(nowMs)
+}
+class PropEventManager {
+  -observers : MutableSet<PropObserver>
+  +register(observer)
+  +unregister(observer)
+  +bomb()
+  +freeze(nowMs)
+}
+class GameEngine {
+  +heroes : List<HeroAircraft>
+  -enemies, bullets, props
+  +score : Int
+  +paused, gameOver : Boolean
+  +step()
+  +moveHero(player, x, y)
+  +snapshot() : GameSnapshot
+  +drainEvents() : List<GameEvent>
+}
+class GameSnapshot <<data class>> {
+  +frame : Long
+  +score : Int
+  +objects : List<ObjectState>
+}
+class ObjectState <<data class>>
+enum GameEvent
+FlyingObject <|-- Aircraft
+FlyingObject <|-- Bullet
+FlyingObject <|-- Prop
+Aircraft <|-- HeroAircraft
+Aircraft <|-- EnemyAircraft
+FlyingObject --> Sprite
+Prop --> PropType
+Aircraft o-- ShootStrategy
+ShootStrategy <|.. DirectShoot
+ShootStrategy <|.. ScatterShoot
+ShootStrategy <|.. LoopShoot
+EnemyFactory <|.. ConfiguredEnemyFactory
+ConfiguredEnemyFactory ..> EnemyAircraft : 创建
+ConfiguredEnemyFactory --> Sprite : 五类敌机配置
+PropObserver <|.. EnemyAircraft
+PropObserver <|.. Bullet
+PropEventManager o-- PropObserver
+Prop ..> PropEventManager : 广播道具效果
+GameEngine *-- HeroAircraft
+GameEngine *-- EnemyAircraft
+GameEngine *-- Bullet
+GameEngine *-- Prop
+GameEngine *-- PropEventManager
+GameEngine --> Difficulty
+GameEngine ..> EnemyFactory
+GameEngine ..> PropDropManager
+GameEngine ..> GameSnapshot
+GameEngine ..> GameEvent
+GameSnapshot *-- ObjectState
+note bottom of GameEngine
+  一局一个 Engine；双人局两个 Hero。
+  40ms 固定步进；所有实体只在主线程修改。
+  暂停冻结游戏时间，没有后台道具定时器。
+end note
+@enduml
