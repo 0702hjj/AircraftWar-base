@@ -13,3 +13,6 @@
 /server-data/
 *.jks
 *.keystore
+/.vscode/
+/out/
+/data/
