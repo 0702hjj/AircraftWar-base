@@ -3,10 +3,10 @@
 /PRD.md
 /docs/local/
 /local.properties
-/.gradle/
+.gradle/
 /.kotlin/
-**/build/
-/.idea/
+build/
+.idea/
 *.iml
 .DS_Store
 /artifacts/
